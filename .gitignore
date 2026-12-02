@@ -1,0 +1,5 @@
+/target
+/dist
+# Local tool settings and logs never belong in the repo.
+.claude/
+*.log
