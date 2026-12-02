@@ -1,0 +1,16 @@
+name: Idea or feature request
+description: Something Phosphor should do.
+labels: [idea]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would you like?
+      description: What would it let you do that you can't today?
+    validations:
+      required: true
+  - type: textarea
+    id: extra
+    attributes:
+      label: Anything else?
+      description: Mockups, links to things that do it well, etc.

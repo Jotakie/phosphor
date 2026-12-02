@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Phosphor: live ASCII-art wallpapers for Windows</title>
+<meta name="description" content="Phosphor turns pictures, videos, GIFs and animated scenes into ASCII art and draws it behind your Windows desktop icons. GPU-rendered, under 2% CPU, free and open source.">
+<meta name="keywords" content="ascii wallpaper, live wallpaper, windows wallpaper engine, ascii art, matrix wallpaper, animated wallpaper, rust, open source">
+<link rel="canonical" href="https://jotakie.github.io/phosphor/">
+<meta name="theme-color" content="#080b0f">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Phosphor: your desktop, but every pixel is a character">
+<meta property="og:description" content="Live ASCII-art wallpapers for Windows. Pictures, videos and animated scenes, GPU-rendered at under 2% CPU. Free and open source.">
+<meta property="og:url" content="https://jotakie.github.io/phosphor/">
+<meta property="og:image" content="https://jotakie.github.io/phosphor/images/social.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://jotakie.github.io/phosphor/images/social.png">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230b1016'/%3E%3Cpath d='M8 10l7 6-7 6' stroke='%2339ff88' stroke-width='3' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M17 22h8' stroke='%2339ff88' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "Phosphor",
+  "operatingSystem": "Windows 10, Windows 11",
+  "applicationCategory": "DesktopEnhancementApplication",
+  "description": "Live ASCII-art wallpaper engine for Windows. Turns pictures, videos and animated scenes into ASCII art behind your desktop icons.",
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+  "downloadUrl": "https://github.com/Jotakie/phosphor/releases/latest",
+  "image": "https://jotakie.github.io/phosphor/images/social.png",
+  "license": "https://opensource.org/licenses/MIT"
+}
+</script>
+<style>
+  :root {
+    --bg: #080b0f; --panel: #0e131a; --card: #131922; --line: #222b38;
+    --text: #dae1ec; --weak: #8b96a8; --accent: #39ff88; --accent-dim: #16543a;
+    --mono: "Cascadia Code", "Cascadia Mono", Consolas, "SF Mono", Menlo, monospace;
+    --sans: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 17px/1.6 var(--sans); }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  img { max-width: 100%; height: auto; display: block; }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+
+  nav { position: sticky; top: 0; z-index: 10; background: rgba(8, 11, 15, .85); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
+  nav .wrap { display: flex; align-items: center; gap: 24px; height: 60px; }
+  .logo { font: 700 20px var(--mono); color: var(--text); letter-spacing: .5px; }
+  .logo span { color: var(--accent); }
+  nav .links { margin-left: auto; display: flex; gap: 22px; font-size: 15px; }
+  nav .links a { color: var(--weak); }
+  nav .links a:hover { color: var(--text); text-decoration: none; }
+
+  .btn { display: inline-flex; align-items: center; gap: 10px; padding: 14px 26px; border-radius: 12px; font-weight: 600; font-size: 17px; border: 1px solid var(--line); color: var(--text); background: var(--card); transition: transform .15s, box-shadow .15s; }
+  .btn:hover { text-decoration: none; transform: translateY(-1px); }
+  .btn.primary { background: var(--accent); color: #04110a; border-color: var(--accent); box-shadow: 0 0 32px rgba(57, 255, 136, .35); }
+  .btn.primary:hover { box-shadow: 0 0 44px rgba(57, 255, 136, .55); }
+
+  header { text-align: center; padding: 72px 0 40px; }
+  .eyebrow { font: 600 13px var(--mono); letter-spacing: 3px; color: var(--accent); text-transform: uppercase; }
+  h1 { font: 800 clamp(40px, 7vw, 76px)/1.05 var(--sans); margin: 14px 0 18px; letter-spacing: -1.5px; }
+  h1 em { font-style: normal; color: var(--accent); text-shadow: 0 0 28px rgba(57, 255, 136, .45); }
+  .lead { max-width: 720px; margin: 0 auto 32px; color: var(--weak); font-size: 20px; }
+  .cta { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
+  .fine { margin-top: 14px; font-size: 14px; color: var(--weak); }
+  .hero-img { margin: 48px auto 0; border-radius: 16px; border: 1px solid var(--line); box-shadow: 0 30px 80px rgba(0, 0, 0, .6), 0 0 60px rgba(255, 60, 170, .12); overflow: hidden; }
+
+  section { padding: 72px 0; border-top: 1px solid var(--line); }
+  h2 { font: 700 clamp(28px, 4vw, 40px)/1.15 var(--sans); margin: 0 0 12px; letter-spacing: -.5px; }
+  .sub { color: var(--weak); margin: 0 0 36px; max-width: 700px; }
+
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 18px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 24px; }
+  .card h3 { margin: 6px 0 8px; font-size: 19px; }
+  .card p { margin: 0; color: var(--weak); font-size: 16px; }
+  .card .ico { font: 700 22px var(--mono); color: var(--accent); }
+
+  .gallery { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; }
+  .gallery figure, .looks figure { margin: 0; background: var(--card); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
+  figcaption { padding: 12px 16px; font-size: 15px; color: var(--weak); }
+  figcaption b { color: var(--text); }
+  .looks { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 14px; }
+  .looks figcaption { padding: 8px 12px; text-align: center; color: var(--text); font-size: 14px; }
+
+  .shot { border-radius: 14px; border: 1px solid var(--line); overflow: hidden; box-shadow: 0 20px 60px rgba(0, 0, 0, .5); }
+  .two { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; margin-top: 18px; }
+
+  table { width: 100%; border-collapse: collapse; background: var(--card); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
+  td, th { padding: 14px 18px; border-bottom: 1px solid var(--line); text-align: left; }
+  th { color: var(--weak); font-weight: 600; font-size: 14px; text-transform: uppercase; letter-spacing: 1px; }
+  td:last-child { font-family: var(--mono); color: var(--accent); white-space: nowrap; }
+  tr:last-child td { border-bottom: 0; }
+
+  .steps { counter-reset: s; display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 18px; }
+  .steps .card::before { counter-increment: s; content: counter(s, decimal-leading-zero); font: 700 15px var(--mono); color: var(--accent); }
+
+  details { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 16px 20px; margin-bottom: 12px; }
+  summary { cursor: pointer; font-weight: 600; }
+  details p { color: var(--weak); margin: 10px 0 0; }
+  code { font-family: var(--mono); font-size: .9em; background: #0a0e13; border: 1px solid var(--line); padding: 1px 6px; border-radius: 6px; }
+
+  .final { text-align: center; }
+  footer { border-top: 1px solid var(--line); padding: 32px 0 48px; color: var(--weak); font-size: 14px; text-align: center; }
+
+  @media (max-width: 760px) {
+    nav .links { display: none; }
+    .gallery, .two { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="wrap">
+    <a class="logo" href="#"><span>▓▒░</span> Phosphor</a>
+    <div class="links">
+      <a href="#looks">Looks</a>
+      <a href="#light">Performance</a>
+      <a href="#how">How it works</a>
+      <a href="#faq">FAQ</a>
+      <a href="https://github.com/Jotakie/phosphor">GitHub</a>
+    </div>
+  </div>
+</nav>
+
+<header class="wrap">
+  <div class="eyebrow">Live wallpapers for Windows · Free & open source</div>
+  <h1>Your desktop, but every pixel is <em>a character.</em></h1>
+  <p class="lead">Phosphor turns pictures, videos, GIFs and animated scenes into ASCII art and draws it behind your desktop icons. It's GPU-rendered, and it sips <b>under 2% CPU</b>.</p>
+  <div class="cta">
+    <a class="btn primary" href="https://github.com/Jotakie/phosphor/releases/latest">⬇ Download for Windows</a>
+    <a class="btn" href="https://github.com/Jotakie/phosphor">★ Star on GitHub</a>
+  </div>
+  <div class="fine">Windows 10 &amp; 11 · No installer · Unzip and run</div>
+  <img class="hero-img" src="images/hero.gif" width="960" height="540" alt="An animated synthwave sunset made entirely of ASCII characters">
+</header>
+
+<section>
+  <div class="wrap">
+    <h2>Pretty, light and polite.</h2>
+    <p class="sub">Most live wallpaper apps are built on a browser engine and quietly eat your CPU forever. Phosphor is built the other way around: do as little as possible, and only when something on screen changes.</p>
+    <div class="cards">
+      <div class="card"><div class="ico">GPU</div><h3>Drawn by your graphics card</h3><p>One pixel shader draws every glyph, glow and scanline. The CPU only prepares a tiny character grid.</p></div>
+      <div class="card"><div class="ico">0%</div><h3>Still pictures cost nothing</h3><p>A picture is drawn once, and then Phosphor goes to sleep. Videos run at about 1.5% of a 4-core CPU.</p></div>
+      <div class="card"><div class="ico">❚❚</div><h3>Steps aside for games</h3><p>It pauses itself while a game is fullscreen or a maximized window covers the desktop.</p></div>
+      <div class="card"><div class="ico">↺</div><h3>Your wallpaper comes back</h3><p>When you quit, your normal wallpaper returns, even after a crash or a Task Manager kill.</p></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>See it move.</h2>
+    <p class="sub">A built-in scene, a picture, or any video from your drive: everything becomes text.</p>
+    <div class="gallery">
+      <figure><img src="images/gallery/matrix.gif" loading="lazy" alt="Matrix digital rain"><figcaption><b>Matrix</b>: katakana rain with bloom</figcaption></figure>
+      <figure><img src="images/gallery/amber-crt.gif" loading="lazy" alt="Amber CRT"><figcaption><b>Amber CRT</b>: scanlines, vignette, a little flicker</figcaption></figure>
+      <figure><img src="images/gallery/cyberpunk.gif" loading="lazy" alt="Cyberpunk plasma"><figcaption><b>Cyberpunk</b>: gradient over plasma</figcaption></figure>
+      <figure><img src="images/gallery/thermal.gif" loading="lazy" alt="Thermal fire"><figcaption><b>Thermal</b>: fire in block characters</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section id="looks">
+  <div class="wrap">
+    <h2>13 looks, one click each.</h2>
+    <p class="sub">The same scene, thirteen ways. Every look is only a starting point: characters, fonts, colors and effects are all yours to tweak.</p>
+    <div class="looks">
+      <figure><img src="images/looks/retrowave.png" loading="lazy" alt="Retrowave look"><figcaption>Retrowave</figcaption></figure>
+      <figure><img src="images/looks/terminal.png" loading="lazy" alt="Terminal look"><figcaption>Terminal</figcaption></figure>
+      <figure><img src="images/looks/matrix.png" loading="lazy" alt="Matrix look"><figcaption>Matrix</figcaption></figure>
+      <figure><img src="images/looks/amber-crt.png" loading="lazy" alt="Amber CRT look"><figcaption>Amber CRT</figcaption></figure>
+      <figure><img src="images/looks/cyberpunk.png" loading="lazy" alt="Cyberpunk look"><figcaption>Cyberpunk</figcaption></figure>
+      <figure><img src="images/looks/full-color.png" loading="lazy" alt="Full Color look"><figcaption>Full Color</figcaption></figure>
+      <figure><img src="images/looks/mosaic.png" loading="lazy" alt="Mosaic look"><figcaption>Mosaic</figcaption></figure>
+      <figure><img src="images/looks/rainbow.png" loading="lazy" alt="Rainbow look"><figcaption>Rainbow</figcaption></figure>
+      <figure><img src="images/looks/blueprint.png" loading="lazy" alt="Blueprint look"><figcaption>Blueprint</figcaption></figure>
+      <figure><img src="images/looks/paper.png" loading="lazy" alt="Paper look"><figcaption>Paper</figcaption></figure>
+      <figure><img src="images/looks/thermal.png" loading="lazy" alt="Thermal look"><figcaption>Thermal</figcaption></figure>
+      <figure><img src="images/looks/ghost.png" loading="lazy" alt="Ghost look"><figcaption>Ghost</figcaption></figure>
+      <figure><img src="images/looks/binary-rain.png" loading="lazy" alt="Binary Rain look"><figcaption>Binary Rain</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>Change anything, live.</h2>
+    <p class="sub">Move a slider and your desktop updates within half a second. Close the window and the wallpaper keeps running in the tray.</p>
+    <img class="shot" src="images/app.png" loading="lazy" alt="Phosphor settings window with profiles, live preview and style options">
+    <div class="two">
+      <img class="shot" src="images/app-effects.png" loading="lazy" alt="Effects tab">
+      <img class="shot" src="images/app-color.png" loading="lazy" alt="Color tab">
+    </div>
+  </div>
+</section>
+
+<section id="light">
+  <div class="wrap">
+    <h2>How light is it, really?</h2>
+    <p class="sub">Measured on an ordinary 4-core desktop CPU at 1080p and 20 fps, as a share of the whole CPU (what Task Manager shows).</p>
+    <table>
+      <tr><th>Wallpaper</th><th>CPU</th></tr>
+      <tr><td>Still picture</td><td>0.04%</td></tr>
+      <tr><td>Paused (fullscreen game, covered desktop)</td><td>0%</td></tr>
+      <tr><td>Plasma, Rings or Fire scene</td><td>0.2–0.5%</td></tr>
+      <tr><td>Digital rain over a still image</td><td>~0.5%</td></tr>
+      <tr><td>720p video</td><td>1.5%</td></tr>
+    </table>
+  </div>
+</section>
+
+<section id="how">
+  <div class="wrap">
+    <h2>How it works.</h2>
+    <p class="sub">The trick is that the CPU never touches full-resolution pixels.</p>
+    <div class="steps">
+      <div class="card"><h3>Shrink first</h3><p>Windows decodes the video on the GPU and scales it to about one pixel per character, before the CPU sees it.</p></div>
+      <div class="card"><h3>Think in characters</h3><p>Each frame becomes a grid of about 15,000 cells: a character and a color each, from lookup tables.</p></div>
+      <div class="card"><h3>Let the GPU draw</h3><p>The grid goes up as a tiny texture. One shader draws every glyph plus glow, scanlines and wave.</p></div>
+      <div class="card"><h3>Sleep properly</h3><p>A high-resolution timer wakes it only when a frame is due. No spinning, at below-normal priority.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="faq">
+  <div class="wrap">
+    <h2>Questions.</h2>
+    <details><summary>Is it free?</summary><p>Yes, it's free and open source under the MIT license. No ads, no accounts, no telemetry.</p></details>
+    <details><summary>Windows says "Windows protected your PC".</summary><p>That's SmartScreen being careful with a new app that isn't code-signed. Click <b>More info</b>, then <b>Run anyway</b>. Or build it from source yourself; it's three commands.</p></details>
+    <details><summary>Which videos work?</summary><p>MP4 (H.264) always works, as do MOV, MKV, AVI and WMV. HEVC, AV1 and VP9 need the free codec extension from the Microsoft Store.</p></details>
+    <details><summary>Will it slow down my games?</summary><p>No. Phosphor pauses itself whenever a fullscreen app runs or a maximized window covers the desktop, and it drops to 0% CPU while paused.</p></details>
+    <details><summary>How do I remove it?</summary><p>Quit from the tray, turn off <i>Start with Windows</i> on the System tab, then delete the folder and <code>%APPDATA%\Phosphor</code>. Your normal wallpaper is already back.</p></details>
+  </div>
+</section>
+
+<section class="final">
+  <div class="wrap">
+    <h2>Give your desktop a glow.</h2>
+    <p class="sub" style="margin-left:auto;margin-right:auto">Free, tiny, and gone without a trace whenever you want.</p>
+    <div class="cta">
+      <a class="btn primary" href="https://github.com/Jotakie/phosphor/releases/latest">⬇ Download for Windows</a>
+      <a class="btn" href="https://github.com/Jotakie/phosphor">★ Star on GitHub</a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">Phosphor is open source under the MIT license · <a href="https://github.com/Jotakie/phosphor">Source on GitHub</a> · <a href="https://github.com/Jotakie/phosphor/issues/new/choose">Report a bug or share a look</a></div>
+</footer>
+
+</body>
+</html>

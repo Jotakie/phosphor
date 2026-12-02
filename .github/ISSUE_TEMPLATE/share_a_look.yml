@@ -1,0 +1,24 @@
+name: Share a look
+description: Made a setup you love? Show it off. The best ones may become built-in looks.
+labels: [look]
+body:
+  - type: input
+    id: name
+    attributes:
+      label: Name your look
+      placeholder: Neon Noir
+    validations:
+      required: true
+  - type: textarea
+    id: screenshot
+    attributes:
+      label: Screenshot or GIF
+      description: Drag an image here.
+    validations:
+      required: true
+  - type: textarea
+    id: settings
+    attributes:
+      label: Settings
+      description: Copy your profile's block from `%APPDATA%\Phosphor\settings.toml` (the part starting with `[[profiles]]`). Remove the `source` line if it shows a personal file path.
+      render: toml

@@ -1,0 +1,40 @@
+name: Bug report
+description: Something isn't working the way it should.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Thanks for taking the time! The more of this you fill in, the faster it gets fixed.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: And what did you expect instead?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: How can I make it happen?
+      placeholder: |
+        1. Pick the Matrix look
+        2. Drop an MP4 onto the window
+        3. ...
+  - type: input
+    id: windows
+    attributes:
+      label: Windows version
+      placeholder: Windows 11 24H2
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Phosphor version
+      placeholder: "0.3.0"
+  - type: textarea
+    id: log
+    attributes:
+      label: Engine log
+      description: System tab → Open log, or `%APPDATA%\Phosphor\engine.log`. Remove anything personal (like file paths) before pasting.
+      render: text

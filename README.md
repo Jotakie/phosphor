@@ -8,15 +8,23 @@ Phosphor is a live wallpaper engine for Windows that turns pictures, videos, GIF
 It's written in Rust, it renders on the GPU, and it uses less CPU than your clock widget.<br>
 <sub>It's named after the glowing coating inside old CRT screens, the stuff that made terminal text shine.</sub>
 
-[![Rust](https://img.shields.io/badge/Rust-2021-orange?logo=rust)](https://www.rust-lang.org)
+[![Latest release](https://img.shields.io/github/v/release/Jotakie/phosphor?color=39ff88&label=release)](https://github.com/Jotakie/phosphor/releases/latest)
+[![Downloads](https://img.shields.io/github/downloads/Jotakie/phosphor/total?color=39ff88)](https://github.com/Jotakie/phosphor/releases)
+[![Build](https://github.com/Jotakie/phosphor/actions/workflows/ci.yml/badge.svg)](https://github.com/Jotakie/phosphor/actions/workflows/ci.yml)
+[![Stars](https://img.shields.io/github/stars/Jotakie/phosphor?style=flat&color=yellow)](https://github.com/Jotakie/phosphor/stargazers)
 ![Windows](https://img.shields.io/badge/Windows-10%20%7C%2011-0078D6?logo=windows)
-![CPU](https://img.shields.io/badge/CPU-under%202%25-39ff88)
-![Renderer](https://img.shields.io/badge/renderer-Direct3D%2011-8a2be2)
+[![Rust](https://img.shields.io/badge/Rust-2021-orange?logo=rust)](https://www.rust-lang.org)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+
+<a href="https://github.com/Jotakie/phosphor/releases/latest"><img src="https://img.shields.io/badge/Download_for_Windows-free,_no_install-39ff88?style=for-the-badge&logo=windows&logoColor=black&labelColor=39ff88" alt="Download for Windows" height="42"></a>
+
+**[Download](https://github.com/Jotakie/phosphor/releases/latest)** · **[Website](https://jotakie.github.io/phosphor/)** · **[See all 13 looks](#13-looks-one-click-each)** · **[How it works](#how-it-works)**
 
 <img src="docs/images/hero.gif" alt="An animated synthwave sunset made entirely of ASCII characters" width="100%">
 
 <sub>The built-in <b>Synthwave</b> scene with the <b>Retrowave</b> look. The sun is made of <code>#</code> and <code>%</code>, the grid of <code>=</code> and <code>+</code>. <a href="docs/images/synthwave-1080p.png">See a full 1080p frame →</a></sub>
+
+<sub>If Phosphor makes your desktop a little happier, a ⭐ helps other people find it.</sub>
 
 </div>
 
@@ -124,6 +132,15 @@ All of these are the same scene. A look is just a starting point; every setting 
 
 ## Getting started
 
+### Download (easiest)
+
+1. Grab the latest zip from **[Releases](https://github.com/Jotakie/phosphor/releases/latest)** and unzip it anywhere.
+2. Run **`phosphor.exe`**.
+
+That's it: no installer, and nothing else to install. If Windows shows *"Windows protected your PC"*, that's SmartScreen being careful with a new app that isn't code-signed. Click **More info**, then **Run anyway**.
+
+### Build from source
+
 You'll need Windows 10 or 11 and [Rust](https://rustup.rs).
 
 ```powershell
@@ -133,7 +150,7 @@ cargo build --release
 .\target\release\phosphor.exe
 ```
 
-That opens the settings app and starts the wallpaper. Pick a profile on the left, drop a picture or video onto the window, and start playing with sliders.
+Either way, the settings app opens and the wallpaper starts. Pick a profile on the left, drop a picture or video onto the window, and start playing with sliders.
 
 Closing the window **doesn't** stop the wallpaper; it keeps going in the tray (the `▲` next to the clock). To stop it, right-click the tray icon and choose **Quit**, or press **Stop** in the app.
 
@@ -245,7 +262,7 @@ Every image on this page was rendered by the engine itself. [CONTRIBUTING.md](CO
 - [ ] Audio-reactive effects
 - [ ] Schedules (a different profile by time of day)
 - [ ] Share profiles as files
-- [ ] Prebuilt releases
+- [x] Prebuilt releases
 
 See [CHANGELOG.md](CHANGELOG.md) for what changed in each version.
 
@@ -256,3 +273,12 @@ Bug reports, new looks and new scenes are all very welcome; [CONTRIBUTING.md](CO
 ## License
 
 [MIT](LICENSE). Do what you like with it, and if you make something cool, I'd love to see it.
+
+---
+
+<div align="center">
+
+**Like it?** A ⭐ on GitHub is the easiest way to help Phosphor reach more desktops.<br>
+Made a look you love? [Share it in an issue](https://github.com/Jotakie/phosphor/issues/new/choose): the best ones might become built-in.
+
+</div>
