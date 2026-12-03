@@ -86,6 +86,12 @@
   .looks { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 14px; }
   .looks figcaption { padding: 8px 12px; text-align: center; color: var(--text); font-size: 14px; }
 
+  .big { margin: 0 0 18px; background: var(--card); border: 1px solid var(--line); border-radius: 16px; overflow: hidden; box-shadow: 0 30px 80px rgba(0, 0, 0, .6), 0 0 60px rgba(255, 40, 60, .12); }
+  .stills { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 18px; }
+  .stills figure { margin: 0; background: var(--card); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
+  .stills figcaption { padding: 8px 12px; text-align: center; color: var(--text); font-size: 14px; }
+  pre { background: #0a0e13; border: 1px solid var(--line); border-radius: 12px; padding: 16px 20px; overflow-x: auto; font: 14px/1.6 var(--mono); color: var(--text); margin: 18px 0 0; }
+  pre .c { color: var(--weak); }
   .shot { border-radius: 14px; border: 1px solid var(--line); overflow: hidden; box-shadow: 0 20px 60px rgba(0, 0, 0, .5); }
   .two { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; margin-top: 18px; }
 
@@ -108,7 +114,7 @@
 
   @media (max-width: 760px) {
     nav .links { display: none; }
-    .gallery, .two { grid-template-columns: 1fr; }
+    .gallery, .two, .stills { grid-template-columns: 1fr; }
   }
 </style>
 </head>
@@ -118,6 +124,8 @@
   <div class="wrap">
     <a class="logo" href="#"><span>▓▒░</span> Phosphor</a>
     <div class="links">
+      <a href="#scenes">Scenes</a>
+      <a href="#formula">Math</a>
       <a href="#looks">Looks</a>
       <a href="#light">Performance</a>
       <a href="#how">How it works</a>
@@ -152,6 +160,39 @@
   </div>
 </section>
 
+<section id="scenes">
+  <div class="wrap">
+    <div class="eyebrow">New in 0.4</div>
+    <h2>Scenes that look back.</h2>
+    <p class="sub">Ten new built-in scenes, and most of them notice your mouse. The eye follows your cursor around the desktop, right behind your icons. Don't want that? One switch per profile, and they move on their own instead.</p>
+    <figure class="big"><img src="images/scenes/crimson-eye.gif" width="640" height="360" loading="lazy" alt="A huge ASCII eye with a red iris that follows the mouse cursor"><figcaption><b>Crimson Eye</b>: it blinks, its pupil narrows when you move fast, and it looks around by itself when you leave the mouse alone.</figcaption></figure>
+    <div class="gallery">
+      <figure><img src="images/scenes/sakura.gif" loading="lazy" alt="An ASCII cherry tree growing, blooming and losing its petals"><figcaption><b>Sakura</b>: grows from a spark, blooms, scatters. A new tree every cycle.</figcaption></figure>
+      <figure><img src="images/scenes/lock-on.gif" loading="lazy" alt="A HUD crosshair following the cursor"><figcaption><b>Lock On</b>: a targeting HUD that locks on when you stop.</figcaption></figure>
+      <figure><img src="images/scenes/clockwork.gif" loading="lazy" alt="Meshing ASCII gears"><figcaption><b>Clockwork</b>: gears where every tooth meshes.</figcaption></figure>
+      <figure><img src="images/scenes/golden-waves.gif" loading="lazy" alt="Golden ribbons of rippling stripes"><figcaption><b>Golden Waves</b>: your cursor leaves a ripple.</figcaption></figure>
+      <figure><img src="images/scenes/dopamine.gif" loading="lazy" alt="The word DOPAMINE in big letters over a heat map"><figcaption><b>Banner</b>: any word you type, over a glitchy heat map.</figcaption></figure>
+      <figure><img src="images/scenes/formula-galaxy.gif" loading="lazy" alt="A spiral galaxy drawn from a formula"><figcaption><b>Formula</b>: this galaxy is one line of math.</figcaption></figure>
+    </div>
+    <div class="stills">
+      <figure><img src="images/scenes/watcher.png" loading="lazy" alt="Watcher scene"><figcaption>Watcher</figcaption></figure>
+      <figure><img src="images/scenes/nebula.png" loading="lazy" alt="Nebula scene"><figcaption>Nebula</figcaption></figure>
+      <figure><img src="images/scenes/spectrum.png" loading="lazy" alt="Spectrum scene"><figcaption>Spectrum</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section id="formula">
+  <div class="wrap">
+    <h2>Write your wallpaper in math.</h2>
+    <p class="sub">Pick <b>Formula</b> and type an expression. It runs for every character, every frame, and the answer is how bright that spot is. Three values give red, green and blue. Use <code>x</code>, <code>y</code>, <code>r</code>, <code>a</code> for position, <code>t</code> for time and <code>mx</code>, <code>my</code>, <code>md</code> for the mouse.</p>
+    <img class="shot" src="images/app-formula.png" loading="lazy" alt="The formula editor in the settings app">
+<pre>0.5 + 0.5*sin(r*10 - t*2 + sin(a*3 + t))                    <span class="c">twister</span>
+pow(max(0, sin(a*2 + ln(r)*4 - t)), 3) * exp(-r*1.2) * 2.5  <span class="c">galaxy</span>
+fbm(x*3, y*3 + t*0.2) * (0.25 + exp(-md*md*3))              <span class="c">a spotlight on your cursor</span></pre>
+  </div>
+</section>
+
 <section>
   <div class="wrap">
     <h2>See it move.</h2>
@@ -167,8 +208,8 @@
 
 <section id="looks">
   <div class="wrap">
-    <h2>13 looks, one click each.</h2>
-    <p class="sub">The same scene, thirteen ways. Every look is only a starting point: characters, fonts, colors and effects are all yours to tweak.</p>
+    <h2>14 looks, one click each.</h2>
+    <p class="sub">The same scene, fourteen ways. Every look is only a starting point: characters, fonts, colors and effects are all yours to tweak.</p>
     <div class="looks">
       <figure><img src="images/looks/retrowave.png" loading="lazy" alt="Retrowave look"><figcaption>Retrowave</figcaption></figure>
       <figure><img src="images/looks/terminal.png" loading="lazy" alt="Terminal look"><figcaption>Terminal</figcaption></figure>
@@ -183,6 +224,7 @@
       <figure><img src="images/looks/thermal.png" loading="lazy" alt="Thermal look"><figcaption>Thermal</figcaption></figure>
       <figure><img src="images/looks/ghost.png" loading="lazy" alt="Ghost look"><figcaption>Ghost</figcaption></figure>
       <figure><img src="images/looks/binary-rain.png" loading="lazy" alt="Binary Rain look"><figcaption>Binary Rain</figcaption></figure>
+      <figure><img src="images/looks/luminous.png" loading="lazy" alt="Luminous look"><figcaption>Luminous</figcaption></figure>
     </div>
   </div>
 </section>
@@ -208,6 +250,7 @@
       <tr><td>Still picture</td><td>0.04%</td></tr>
       <tr><td>Paused (fullscreen game, covered desktop)</td><td>0%</td></tr>
       <tr><td>Plasma, Rings or Fire scene</td><td>0.2–0.5%</td></tr>
+      <tr><td>Crimson Eye, Sakura and the other 0.4 scenes</td><td>0.2–0.9%</td></tr>
       <tr><td>Digital rain over a still image</td><td>~0.5%</td></tr>
       <tr><td>720p video</td><td>1.5%</td></tr>
     </table>

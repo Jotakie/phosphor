@@ -18,7 +18,7 @@ It's written in Rust, it renders on the GPU, and it uses less CPU than your cloc
 
 <a href="https://github.com/Jotakie/phosphor/releases/latest"><img src="https://img.shields.io/badge/Download_for_Windows-free,_no_install-39ff88?style=for-the-badge&logo=windows&logoColor=black&labelColor=39ff88" alt="Download for Windows" height="42"></a>
 
-**[Download](https://github.com/Jotakie/phosphor/releases/latest)** · **[Website](https://jotakie.github.io/phosphor/)** · **[See all 13 looks](#13-looks-one-click-each)** · **[How it works](#how-it-works)**
+**[Download](https://github.com/Jotakie/phosphor/releases/latest)** · **[Website](https://jotakie.github.io/phosphor/)** · **[New scenes](#new-in-04-scenes-that-look-back)** · **[Math wallpapers](#write-your-own-wallpaper-in-math)** · **[See all 14 looks](#14-looks-one-click-each)** · **[How it works](#how-it-works)**
 
 <img src="docs/images/hero.gif" alt="An animated synthwave sunset made entirely of ASCII characters" width="100%">
 
@@ -40,6 +40,63 @@ Most live wallpaper apps are built on a browser engine and quietly eat a few per
 - A video plays at about **1.5% of a 4-core CPU**, and most of that is Windows decoding the video, not us.
 - The moment a game goes fullscreen or a maximized window covers the desktop, it **pauses itself**.
 - When you quit, **your normal wallpaper comes back**, even if the app crashed or you killed it in Task Manager.
+
+## New in 0.4: scenes that look back
+
+Ten new built-in scenes, and some of them notice your mouse. The eye follows your cursor around the desktop, right behind your icons.
+
+<img src="docs/images/scenes/crimson-eye.gif" alt="A huge ASCII eye with a red iris that follows the mouse cursor" width="100%">
+
+<sub><b>Crimson Eye</b> with the <b>Luminous</b> look. It blinks, its pupil narrows when you move fast, and when you leave the mouse alone it starts looking around by itself.</sub>
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/images/scenes/sakura.gif" alt="An ASCII cherry tree growing, blooming and losing its petals"><br><b>Sakura</b>: a cherry tree grows from a spark, blooms, turns to autumn and scatters. A new tree every cycle.</td>
+    <td width="50%"><img src="docs/images/scenes/lock-on.gif" alt="A HUD crosshair following the cursor over flickering red blocks"><br><b>Lock On</b>: a targeting HUD that chases your cursor and locks on when you stop.</td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="docs/images/scenes/clockwork.gif" alt="Meshing ASCII gears turning"><br><b>Clockwork</b>: a gear train where every tooth actually meshes.</td>
+    <td width="50%"><img src="docs/images/scenes/golden-waves.gif" alt="Golden ribbons of rippling stripes"><br><b>Golden Waves</b>: brushed-gold ribbons. Your cursor leaves a ripple.</td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="docs/images/scenes/dopamine.gif" alt="The word DOPAMINE in big outlined letters over a heat map"><br><b>Banner</b>: any word you type, in big letters over a glitchy heat map.</td>
+    <td width="50%"><img src="docs/images/scenes/formula-galaxy.gif" alt="A spiral galaxy drawn from a math formula"><br><b>Formula</b>: this galaxy is one line of math. <a href="#write-your-own-wallpaper-in-math">Write your own →</a></td>
+  </tr>
+</table>
+
+<table>
+  <tr>
+    <td align="center"><img src="docs/images/scenes/watcher.png" width="260"><br>Watcher</td>
+    <td align="center"><img src="docs/images/scenes/nebula.png" width="260"><br>Nebula</td>
+    <td align="center"><img src="docs/images/scenes/spectrum.png" width="260"><br>Spectrum</td>
+  </tr>
+</table>
+
+Most of them react to the cursor: both eyes, Lock On, Golden Waves, Nebula, Banner, Sakura (the wind follows it) and your own formulas. Each profile has a **Follow mouse** switch, on the Source card or the Motion tab. Turn it off and they move on their own instead.
+
+## Write your own wallpaper in math
+
+Pick **Formula** and type an expression. It runs for every character on screen, every frame, and the answer is how bright that spot is. Give three values and you get red, green and blue.
+
+<img src="docs/images/app-formula.png" alt="The settings app with the formula editor, example buttons and the Follow mouse switch" width="100%">
+
+```
+0.5 + 0.5*sin(r*10 - t*2 + sin(a*3 + t))                      twister (the default)
+pow(max(0, sin(a*2 + ln(r)*4 - t)), 3) * exp(-r*1.2) * 2.5    galaxy
+fbm(x*3, y*3 + t*0.2) * (0.25 + exp(-md*md*3))                a spotlight that follows the mouse
+0.5 + 0.5*sin(x*3 + t), 0.5 + 0.5*sin(y*4 - t*1.3), 0.5       red, green, blue
+```
+
+| You can use | |
+|---|---|
+| Position | `x`, `y` (0 in the middle, `y` is ±1 at the top and bottom), `r` (distance from the middle), `a` (angle), `u`, `v` (0 to 1 across the screen) |
+| Time | `t` (seconds) |
+| Mouse | `mx`, `my` (where the cursor is) and `md` (distance to it) |
+| Functions | `sin cos tan asin acos atan atan2 sinh cosh tanh abs sqrt exp ln log2 log10 pow floor ceil round fract sign min max mod clamp mix step smoothstep hypot noise fbm rand if` |
+| Operators | `+ - * / % ^`, comparisons give 1 or 0, and `2x` means `2*x` |
+| Your own names | `d = hypot(x, y); 0.5 + 0.5*sin(d*20 - t)` |
+
+There are ten examples one click away in the app, and a typo gets a plain-English error under the editor instead of a black screen. Formulas are compiled to a small bytecode once, and if yours doesn't use `t` or the mouse, it's drawn once and then costs nothing at all.
 
 ## See it move
 
@@ -67,7 +124,7 @@ Everything is changed live. Move a slider and your desktop updates within half a
   </tr>
 </table>
 
-## 13 looks, one click each
+## 14 looks, one click each
 
 All of these are the same scene. A look is just a starting point; every setting stays yours to tweak.
 
@@ -94,7 +151,7 @@ All of these are the same scene. A look is just a starting point; every setting 
   </tr>
   <tr>
     <td align="center"><img src="docs/images/looks/binary-rain.png" width="260"><br>Binary Rain</td>
-    <td></td>
+    <td align="center"><img src="docs/images/looks/luminous.png" width="260"><br>Luminous</td>
     <td></td>
   </tr>
 </table>
@@ -105,7 +162,10 @@ All of these are the same scene. A look is just a starting point; every setting 
 - Pictures: PNG, JPG, BMP, WEBP.
 - Animated GIFs.
 - Videos: MP4, MOV, MKV, AVI, WMV. These are decoded by Windows on your GPU, so there's no ffmpeg to install.
-- Built-in animated scenes: **Synthwave**, **Plasma**, **Fire** and **Rings**, plus **Void**, an empty canvas for effects only.
+- Built-in animated scenes: **Crimson Eye**, **Watcher**, **Sakura**, **Target**, **Gears**, **Golden Waves**, **Nebula**, **Banner**, **Spectrum**, **Synthwave**, **Plasma**, **Fire** and **Rings**, plus **Void**, an empty canvas for effects only.
+- **Formula:** type a math expression and it becomes the wallpaper.
+- **Follow mouse:** the eyes follow your cursor, the HUD chases it, the waves ripple under it, the nebula leans toward it, the banner heats up around it, and the cherry tree's wind blows its way. Formulas can use it too. It's one switch per profile.
+- **Fill, Fit or Stretch:** fill the screen and crop, show the whole picture or video with bars, or stretch it to your screen's exact shape.
 - Drag a file onto the settings window and that's it.
 
 **Make it yours**
@@ -171,6 +231,8 @@ I measured these on an ordinary 4-core desktop CPU at 1080p and the default 20 f
 | Still picture | **0.04%** |
 | Paused (fullscreen game, covered desktop) | **0%** |
 | Plasma, Rings or Fire scene | 0.2–0.5% |
+| Crimson Eye, Sakura, Gears, Spectrum and the other 0.4 scenes | 0.2–0.9% |
+| A formula wallpaper (the default one) | ~0.8% |
 | Digital rain over a still image | ~0.5% |
 | 720p video, 14 px font | 1.5% |
 | 720p video, 7 px font (480×135 characters) | 1.7% |
@@ -242,6 +304,7 @@ src/
 ├─ pipeline.rs       image → character grid (tone, dither, edges, colors, rain)
 ├─ canvas.rs         glyph atlas and CPU compositor (preview and fallback)
 ├─ media/            pictures, GIFs, Media Foundation video, built-in scenes
+│  └─ scenes/        eye, sakura, gears, waves, formula parser and the other 0.4 scenes
 ├─ player.rs         frame timing: only draws when something changed
 ├─ restore.rs        wallpaper backup and restore
 ├─ settings.rs       profiles and settings (TOML)
@@ -260,6 +323,8 @@ Every image on this page was rendered by the engine itself. [CONTRIBUTING.md](CO
 - [ ] A different wallpaper on each monitor
 - [ ] Keep video frames on the GPU end to end (roughly halves video CPU)
 - [ ] Audio-reactive effects
+- [x] Interactive scenes that follow the mouse
+- [x] Wallpapers from math formulas
 - [ ] Schedules (a different profile by time of day)
 - [ ] Share profiles as files
 - [x] Prebuilt releases

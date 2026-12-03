@@ -84,8 +84,8 @@ pub enum Monitor {
 #[serde(default)]
 pub struct Profile {
     pub name: String,
-    /// File path, or a built-in generator: `builtin:plasma`, `builtin:fire`,
-    /// `builtin:rings`, `builtin:void`.
+    /// File path, or a built-in scene such as `builtin:plasma`, `builtin:eye`,
+    /// `builtin:banner:SOME TEXT` or `builtin:formula:sin(x*10 + t)`.
     pub source: String,
     pub fit: Fit,
     pub monitor: Monitor,
@@ -132,6 +132,8 @@ pub struct Profile {
     // playback
     pub fps: u32,
     pub speed: f32,
+    /// Interactive scenes (eyes, target, formulas using mx/my...) follow the cursor.
+    pub follow_mouse: bool,
 }
 
 impl Default for Profile {
@@ -173,6 +175,7 @@ impl Default for Profile {
             wave_speed: 1.0,
             fps: 20,
             speed: 1.0,
+            follow_mouse: true,
         }
     }
 }
@@ -221,6 +224,9 @@ impl Profile {
 
 // ---------------------------------------------------------------- settings
 
+/// Current bundle of built-in scene profiles (see `Settings::scene_pack`).
+const SCENE_PACK: u32 = 1;
+
 #[derive(Serialize, Deserialize, Clone, PartialEq, Debug)]
 #[serde(default)]
 pub struct Settings {
@@ -230,6 +236,10 @@ pub struct Settings {
     pub pause_maximized: bool,
     pub pause_battery: bool,
     pub profiles: Vec<Profile>,
+    /// Which bundle of new built-in profiles has been added to this file
+    /// (1 = the 0.4 scenes). Lets an update add them exactly once.
+    #[serde(default)]
+    pub scene_pack: u32,
 }
 
 impl Default for Settings {
@@ -241,6 +251,7 @@ impl Default for Settings {
             pause_maximized: true,
             pause_battery: false,
             profiles,
+            scene_pack: SCENE_PACK,
         }
     }
 }
@@ -290,6 +301,16 @@ impl Settings {
         };
         if s.profiles.is_empty() {
             s.profiles = crate::presets::starter_profiles();
+        }
+        if s.scene_pack < SCENE_PACK {
+            // An update brought new scenes: add them once, keeping the user's own.
+            for p in crate::presets::scene_profiles() {
+                if !s.profiles.iter().any(|q| q.name == p.name) {
+                    s.profiles.push(p);
+                }
+            }
+            s.scene_pack = SCENE_PACK;
+            let _ = s.save();
         }
         if !s.profiles.iter().any(|p| p.name == s.active) {
             s.active = s.profiles[0].name.clone();

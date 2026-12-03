@@ -13,8 +13,9 @@ use eframe::egui::{
     StrokeKind, TextureHandle, TextureOptions, Ui, Vec2,
 };
 
+use phosphor::media::scenes::{FORMULA_EXAMPLES, FORMULA_HELP};
 use phosphor::media::VIDEO_EXT;
-use phosphor::presets::{CHARSETS, GENERATORS, LOOKS};
+use phosphor::presets::{source_arg, source_kind, CHARSETS, GENERATORS, LOOKS};
 use phosphor::settings::{ColorMode, Fit, Monitor, Profile, Rgb, Settings};
 use phosphor::win::{self, EngineState};
 
@@ -55,6 +56,10 @@ pub struct App {
     preview_info: String,
     preview_error: Option<String>,
     actual_size: bool,
+    /// Last cursor position sent to the preview (0..1 over the preview).
+    preview_pointer: Option<(f32, f32)>,
+    /// Height of the source card last frame.
+    source_card_h: f32,
     fonts: Vec<String>,
     tab: Tab,
     engine: EngineState,
@@ -107,6 +112,8 @@ impl App {
             preview_info: String::new(),
             preview_error: None,
             actual_size: false,
+            preview_pointer: None,
+            source_card_h: 190.0,
             fonts: win::monospace_fonts(),
             tab: match shot.as_ref().map(|s| s.tab.as_str()) {
                 Some("color") => Tab::Color,
@@ -537,7 +544,9 @@ impl App {
     // ------------------------------------------------------------------ center
 
     fn center(&mut self, ui: &mut Ui) {
-        let source_card_h = 150.0;
+        // The source card's height from the last frame (it grows with the
+        // formula editor and wrapped buttons); the preview takes the rest.
+        let source_card_h = self.source_card_h;
         let avail = ui.available_size() - egui::vec2(0.0, source_card_h + 14.0);
 
         egui::Frame::new()
@@ -575,17 +584,41 @@ impl App {
                     egui::ScrollArea::both().id_salt("pv").max_height(max.y).show(ui, |ui| {
                         let (rect, _) = ui.allocate_exact_size(full, Sense::hover());
                         self.paint_preview(ui, rect);
+                        self.track_pointer(ui, rect);
                     });
                 } else {
                     ui.vertical_centered(|ui| {
                         let (rect, _) = ui.allocate_exact_size(size, Sense::hover());
                         self.paint_preview(ui, rect);
+                        self.track_pointer(ui, rect);
                     });
                 }
             });
 
         ui.add_space(14.0);
-        self.source_card(ui);
+        let h = ui.scope(|ui| self.source_card(ui)).response.rect.height();
+        if (h - self.source_card_h).abs() > 1.0 {
+            self.source_card_h = h;
+            ui.ctx().request_repaint();
+        }
+    }
+
+    /// Interactive scenes in the preview follow the cursor anywhere over this window.
+    fn track_pointer(&mut self, ui: &Ui, rect: Rect) {
+        let p = ui.input(|i| i.pointer.hover_pos()).map(|pos| {
+            (
+                (pos.x - rect.min.x) / rect.width(),
+                (pos.y - rect.min.y) / rect.height(),
+            )
+        });
+        let moved = match (p, self.preview_pointer) {
+            (Some(a), Some(b)) => (a.0 - b.0).abs() + (a.1 - b.1).abs() > 0.002,
+            (a, b) => a.is_some() != b.is_some(),
+        };
+        if moved {
+            self.preview_pointer = p;
+            self.preview.set_pointer(p);
+        }
     }
 
     fn paint_preview(&self, ui: &Ui, rect: Rect) {
@@ -653,20 +686,109 @@ impl App {
                 }
             });
             ui.add_space(4.0);
-            ui.horizontal(|ui| {
+            let current = self.settings.profiles[i].source.clone();
+            let kind = source_kind(&current).to_string();
+            ui.horizontal_wrapped(|ui| {
                 ui.label(RichText::new("Built-in:").color(WEAK).size(13.0));
                 for (label, value) in GENERATORS {
-                    let selected = self.settings.profiles[i].source == *value;
+                    let selected = kind == source_kind(value);
                     let text = RichText::new(*label)
                         .size(13.0)
                         .color(if selected { Color32::BLACK } else { TEXT });
                     let mut b = egui::Button::new(text).corner_radius(CornerRadius::same(14));
                     b = if selected { b.fill(ACCENT) } else { b.fill(CARD_HI) };
-                    if ui.add(b).clicked() {
+                    if ui.add(b).clicked() && !selected {
                         self.set_source(value.to_string());
                     }
                 }
             });
+            if kind == "builtin:formula" {
+                ui.add_space(6.0);
+                let mut text = source_arg(&current).unwrap_or("").to_string();
+                let r = ui.add(
+                    egui::TextEdit::multiline(&mut text)
+                        .font(egui::TextStyle::Monospace)
+                        .desired_rows(2)
+                        .desired_width(f32::INFINITY)
+                        .hint_text("Try: 0.5 + 0.5*sin(x*10 + t)")
+                        .margin(Margin::symmetric(8, 6)),
+                );
+                if r.changed() {
+                    self.set_source(format!("builtin:formula:{text}"));
+                }
+                ui.horizontal_wrapped(|ui| {
+                    ui.label(RichText::new("Examples:").color(WEAK).size(12.0));
+                    for (name, f) in FORMULA_EXAMPLES {
+                        if ui.small_button(*name).on_hover_text(*f).clicked() {
+                            self.set_source(format!("builtin:formula:{f}"));
+                        }
+                    }
+                });
+                if let Some(err) = &self.preview_error {
+                    ui.label(RichText::new(err).color(ERR).size(12.5));
+                }
+                ui.collapsing(RichText::new("How formulas work").size(12.5).color(WEAK), |ui| {
+                    hint(ui, FORMULA_HELP);
+                });
+            } else if kind == "builtin:banner" {
+                ui.add_space(6.0);
+                ui.horizontal(|ui| {
+                    ui.label(RichText::new("Text").color(WEAK).size(13.0));
+                    let mut text = source_arg(&current).unwrap_or("").to_string();
+                    let r = ui.add(
+                        egui::TextEdit::singleline(&mut text)
+                            .char_limit(24)
+                            .desired_width(260.0)
+                            .margin(Margin::symmetric(8, 6)),
+                    );
+                    if r.changed() {
+                        self.set_source(format!("builtin:banner:{text}"));
+                    }
+                });
+            }
+            if !current.starts_with("builtin:") && !current.trim().is_empty() {
+                ui.add_space(6.0);
+                ui.horizontal(|ui| {
+                    ui.label(RichText::new("Fit to screen").color(WEAK).size(13.0));
+                    let mut fit = self.settings.profiles[i].fit;
+                    if segmented(
+                        ui,
+                        &mut fit,
+                        &[(Fit::Cover, "Fill"), (Fit::Contain, "Fit"), (Fit::Stretch, "Stretch")],
+                    ) {
+                        self.settings.profiles[i].fit = fit;
+                        self.changed();
+                    }
+                    let what = match fit {
+                        Fit::Cover => "Covers the screen, trimming the edges if the shape differs.",
+                        Fit::Contain => "Shows the whole picture, with bars if the shape differs.",
+                        Fit::Stretch => "Stretches it to the screen's exact size.",
+                    };
+                    ui.label(RichText::new(what).color(WEAK).size(12.0));
+                });
+            }
+            if is_interactive(&kind) {
+                ui.add_space(4.0);
+                ui.horizontal(|ui| {
+                    let mut on = self.settings.profiles[i].follow_mouse;
+                    if switch(ui, &mut on)
+                        .on_hover_text("Off: the scene moves on its own")
+                        .changed()
+                    {
+                        self.settings.profiles[i].follow_mouse = on;
+                        self.changed();
+                    }
+                    ui.label(RichText::new("Follow mouse").color(TEXT).size(13.0));
+                    let what = match kind.as_str() {
+                        "builtin:eye" | "builtin:watcher" => "The eye watches your cursor.",
+                        "builtin:target" => "The crosshair tracks your cursor.",
+                        "builtin:formula" => "mx, my and md follow your cursor.",
+                        "builtin:sakura" => "Your cursor sets the wind.",
+                        _ => "The scene reacts to your cursor.",
+                    };
+                    ui.label(RichText::new(what).color(WEAK).size(12.0));
+                });
+            }
             hint(ui, "Pictures: PNG, JPG, BMP, WEBP, GIF  ·  Videos: MP4, MOV, MKV, AVI, WMV (decoded by Windows, on the GPU)");
         });
     }
@@ -1317,7 +1439,20 @@ fn tab_motion(ui: &mut Ui, p: &mut Profile) {
                     "Lower = less CPU. 24–30 looks smooth.",
                 );
                 slider(ui, "Speed", &mut p.speed, 0.1..=4.0, 2, "Video and animation speed");
+                switch_row(
+                    ui,
+                    "Follow mouse",
+                    &mut p.follow_mouse,
+                    "Interactive scenes (eyes, target, sakura, formulas using mx/my) react to the cursor",
+                );
             });
+        if !is_interactive(source_kind(&p.source)) {
+            hint(
+                ui,
+                "Follow mouse only affects the interactive scenes: Crimson Eye, Watcher, Target, \
+                 Golden Waves, Nebula, Banner, Sakura and Formula.",
+            );
+        }
     });
     ui.add_space(10.0);
     card(ui, "How resources are used", |ui| {
@@ -1382,7 +1517,25 @@ fn is_light(c: Rgb) -> bool {
     (c.0 as u32 * 299 + c.1 as u32 * 587 + c.2 as u32 * 114) / 1000 > 150
 }
 
+/// Built-in scenes that can follow the cursor.
+fn is_interactive(kind: &str) -> bool {
+    matches!(
+        kind,
+        "builtin:eye"
+            | "builtin:watcher"
+            | "builtin:target"
+            | "builtin:waves"
+            | "builtin:nebula"
+            | "builtin:banner"
+            | "builtin:sakura"
+            | "builtin:formula"
+    )
+}
+
 fn source_label(src: &str) -> String {
+    if let Some((label, _)) = GENERATORS.iter().find(|(_, v)| source_kind(v) == source_kind(src)) {
+        return format!("Built-in · {label}");
+    }
     if let Some(name) = src.strip_prefix("builtin:") {
         let mut n = name.to_string();
         if let Some(f) = n.get_mut(0..1) {

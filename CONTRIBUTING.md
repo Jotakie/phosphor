@@ -20,7 +20,7 @@ You'll need Windows 10 or 11 and a stable Rust toolchain. Format with `cargo fmt
 ## Good first contributions
 
 - **A new look.** Add an entry to `LOOKS` in `src/presets.rs`: it's just a function that sets fields on a `Profile`.
-- **A new built-in scene.** Add a variant in `src/media/generators.rs`. Keep it small: 128–256 px wide is plenty, because the grid samples it.
+- **A new built-in scene.** Add a file in `src/media/scenes/` that implements `Source`, and register it in `scenes::open`. Keep it small: 128–256 px wide is plenty, because the grid samples it. If it reacts to the mouse, implement `set_pointer` and `uses_pointer`. Simple procedural ones can also go in `src/media/generators.rs`.
 - **A new character set.** Add it to `CHARSETS`, ordered from darkest to brightest.
 
 ## Where things live
@@ -45,6 +45,9 @@ All the pictures in `docs/images` are rendered by the engine itself, so anyone c
 cargo run --release --example gif -- builtin:synthwave Retrowave docs/images/hero.gif w=960 h=540 font=8 secs=5
 cargo run --release --example gif -- builtin:void Matrix docs/images/gallery/matrix.gif w=640 h=360 font=8 secs=3 warmup=4 colors=64
 cargo run --release --example gif -- builtin:synthwave Ghost docs/images/looks/ghost.png w=640 h=360 font=7 secs=0.2
+cargo run --release --example gif -- builtin:eye Luminous docs/images/scenes/crimson-eye.gif w=640 h=360 font=8 secs=7.7 fps=12 colors=96 warmup=3 mouse=path cursor=1
 ```
+
+`mouse=path` moves a pretend cursor around for the interactive scenes, and `cursor=1` draws it.
 
 For app screenshots, `phosphor.exe --screenshot out.png effects` renders the window offscreen and saves it. Set `PHOSPHOR_SETTINGS_DIR` to a scratch folder so your own profiles stay out of the picture.

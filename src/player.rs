@@ -99,10 +99,24 @@ impl Player {
             self.canvas = c;
             self.generation += 1;
         }
+        if !p.follow_mouse {
+            self.source.set_pointer(None);
+        }
         self.pipeline = Pipeline::new(&p, self.canvas.layout);
         self.profile = p;
         self.dirty = true;
         Ok(())
+    }
+
+    /// True when the current scene reacts to the cursor and the profile lets it.
+    pub fn wants_pointer(&self) -> bool {
+        self.profile.follow_mouse && self.source.uses_pointer()
+    }
+
+    /// Cursor position over the wallpaper (0..1 across it), or None.
+    pub fn set_pointer(&mut self, p: Option<(f32, f32)>) {
+        let p = if self.profile.follow_mouse { p } else { None };
+        self.source.set_pointer(p);
     }
 
     fn min_interval(&self) -> f64 {

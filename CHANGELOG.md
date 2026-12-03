@@ -1,5 +1,31 @@
 # Changelog
 
+## 0.4.0: Scenes that look back
+
+Ten new built-in scenes, wallpapers written in math, and a wallpaper that watches your cursor.
+
+**New scenes**
+- **Crimson Eye:** a huge eye that follows your mouse. It blinks (sometimes twice), its pupil breathes and narrows when you move fast, and it looks around by itself when you leave the mouse alone.
+- **Watcher:** a calmer amber eye peeking out of the dark.
+- **Sakura:** a cherry tree grows from a spark, blooms, turns to autumn and scatters its petals. Every cycle grows a different tree, and the wind follows your cursor.
+- **Target** (the *Lock On* profile): a targeting HUD over flickering red blocks. It chases your cursor and locks on when you stop.
+- **Gears** (the *Clockwork* profile): a gear train where every tooth actually meshes.
+- **Golden Waves:** brushed-gold ribbons. Your cursor leaves a ripple.
+- **Nebula:** two swirling clouds inside a hexagon frame, leaning toward your cursor.
+- **Banner:** any word you type, up to 24 letters, in big outlined letters over a glitchy heat map.
+- **Spectrum:** a scrolling spectrogram and a mirrored bar visualizer, driven by a little built-in beat.
+- **Formula:** type a math expression and it becomes your wallpaper. It has variables for position, time and the mouse, 30-odd functions (including `noise` and `fbm`), RGB output, your own variable names, ten examples one click away, and friendly error messages. Formulas are compiled to bytecode once, and a formula that doesn't use `t` or the mouse is drawn once and costs nothing.
+
+**New options**
+- **Follow mouse:** a per-profile switch, on the Source card and the Motion tab. With it off, interactive scenes move on their own.
+- **Fill, Fit or Stretch** right on the Source card for pictures and videos. Stretch makes any video, even a vertical phone clip, fill your screen exactly.
+- **Luminous look:** original colors, extra vivid, with a soft glow. The new scenes use it by default.
+
+**Good to know**
+- Your profiles are kept. On first start, 0.4 adds ten new profiles (Crimson Eye, Watcher, Sakura, Lock On, Clockwork, Golden Waves, Nebula, Dopamine, Spectrum and Formula) next to yours.
+- All the new scenes stay between 0.2% and 0.9% of a 4-core CPU.
+- The engine only reads the cursor position when the scene uses it and Follow mouse is on. It never leaves your PC.
+
 ## 0.3.0: Light as a feather
 
 The big one for performance. CPU use dropped by roughly two-thirds, and stopping the wallpaper finally puts yours back properly.

@@ -2,6 +2,7 @@
 //! Every source hands out a small RGB image; the pipeline samples it per cell.
 
 mod generators;
+pub mod scenes;
 mod still;
 mod video;
 
@@ -40,6 +41,14 @@ pub trait Source {
     fn animated(&self) -> bool;
     /// Short human-readable description, e.g. "Video 640x360 · GPU decode".
     fn describe(&self) -> String;
+    /// Cursor position over the wallpaper, 0..1 across the screen (it can be
+    /// outside that range when the cursor is on another monitor). None = the
+    /// scene isn't following the mouse and should move on its own.
+    fn set_pointer(&mut self, _p: Option<(f32, f32)>) {}
+    /// True when the scene reacts to the cursor.
+    fn uses_pointer(&self) -> bool {
+        false
+    }
 }
 
 pub const IMAGE_EXT: &[&str] = &["png", "jpg", "jpeg", "bmp", "webp", "gif"];
@@ -52,7 +61,14 @@ pub const VIDEO_EXT: &[&str] = &[
 /// `detail` = number of character columns; videos are decoded about that wide.
 pub fn open(source: &str, aspect: f32, detail: usize) -> Result<Box<dyn Source>, String> {
     if let Some(name) = source.strip_prefix("builtin:") {
-        return generators::open(name, aspect);
+        let (kind, arg) = match name.split_once(':') {
+            Some((k, a)) => (k, Some(a)),
+            None => (name, None),
+        };
+        if let Some(scene) = scenes::open(kind, arg, aspect, detail) {
+            return scene;
+        }
+        return generators::open(kind, aspect);
     }
     let path = Path::new(source.trim().trim_matches('"'));
     if source.trim().is_empty() {

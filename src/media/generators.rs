@@ -15,7 +15,7 @@ const SIN_N: usize = 4096;
 const SIN_K: f32 = SIN_N as f32 / std::f32::consts::TAU;
 
 /// atan2 to within ~0.01 rad — plenty for a swirl pattern.
-fn fast_atan2(y: f32, x: f32) -> f32 {
+pub(crate) fn fast_atan2(y: f32, x: f32) -> f32 {
     let (ax, ay) = (x.abs(), y.abs());
     let a = ax.min(ay) / ax.max(ay).max(1e-9);
     let s = a * a;
@@ -122,7 +122,7 @@ impl Generator {
         // Palette for this frame (256 entries instead of 3 sins per pixel).
         let pal: Vec<[u8; 3]> = (0..256)
             .map(|i| {
-                let v = i as f32 / 255.0 * 6.283;
+                let v = i as f32 / 255.0 * std::f32::consts::TAU;
                 [
                     (self.s(v + t * 0.3) * 127.0 + 128.0) as u8,
                     (self.s(v + 2.1) * 127.0 + 128.0) as u8,

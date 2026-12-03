@@ -19,14 +19,43 @@ pub const CHARSETS: &[(&str, &str)] = &[
     ("Shapes", " .:+x*oO#@"),
 ];
 
-/// Built-in animated sources: (label, source string)
+/// Built-in animated sources: (label, source string). Scenes that take a
+/// setting carry a default after a second colon (banner text, formula).
 pub const GENERATORS: &[(&str, &str)] = &[
+    ("Crimson Eye", "builtin:eye"),
+    ("Watcher", "builtin:watcher"),
+    ("Sakura", "builtin:sakura"),
+    ("Target", "builtin:target"),
+    ("Gears", "builtin:gears"),
+    ("Golden Waves", "builtin:waves"),
+    ("Nebula", "builtin:nebula"),
+    ("Banner", "builtin:banner:DOPAMINE"),
+    ("Spectrum", "builtin:spectrum"),
+    ("Formula", FORMULA_SOURCE),
+    ("Synthwave", "builtin:synthwave"),
     ("Plasma", "builtin:plasma"),
     ("Fire", "builtin:fire"),
     ("Rings", "builtin:rings"),
-    ("Synthwave", "builtin:synthwave"),
     ("Void", "builtin:void"),
 ];
+
+pub const FORMULA_SOURCE: &str = "builtin:formula:0.5 + 0.5*sin(r*10 - t*2 + sin(a*3 + t))";
+
+/// `builtin:banner:HELLO` -> `builtin:banner`; files and simple names unchanged.
+pub fn source_kind(src: &str) -> &str {
+    match src.strip_prefix("builtin:") {
+        Some(rest) => match rest.find(':') {
+            Some(i) => &src[..8 + i],
+            None => src,
+        },
+        None => src,
+    }
+}
+
+/// The setting part of a parameterized built-in (`HELLO` in `builtin:banner:HELLO`).
+pub fn source_arg(src: &str) -> Option<&str> {
+    src.strip_prefix("builtin:")?.split_once(':').map(|(_, a)| a)
+}
 
 /// A look changes only styling, never the profile's name or source.
 pub struct Look {
@@ -50,6 +79,19 @@ fn reset_style(p: &mut Profile) {
 }
 
 pub const LOOKS: &[Look] = &[
+    Look {
+        name: "Luminous",
+        apply: |p| {
+            reset_style(p);
+            p.color_mode = ColorMode::Original;
+            p.vivid = true;
+            p.background = Rgb::hex(0x000000);
+            p.contrast = 1.3;
+            p.glow = 0.55;
+            p.scanlines = 0.15;
+            p.vignette = 0.25;
+        },
+    },
     Look {
         name: "Retrowave",
         apply: |p| {
@@ -216,11 +258,40 @@ pub fn starter_profiles() -> Vec<Profile> {
         }
         p
     };
-    vec![
+    let mut v = vec![
         make("Synthwave", "builtin:synthwave", "Retrowave"),
         make("Terminal Plasma", "builtin:plasma", "Terminal"),
         make("Matrix", "builtin:void", "Matrix"),
         make("Cyber Rings", "builtin:rings", "Cyberpunk"),
         make("Inferno", "builtin:fire", "Thermal"),
+    ];
+    v.extend(scene_profiles());
+    v
+}
+
+/// Profiles for the 0.4 scenes. Also added once to existing settings.
+pub fn scene_profiles() -> Vec<Profile> {
+    let make = |name: &str, source: &str, look_name: &str| {
+        let mut p = Profile {
+            name: name.into(),
+            source: source.into(),
+            ..Profile::default()
+        };
+        if let Some(l) = look(look_name) {
+            (l.apply)(&mut p);
+        }
+        p
+    };
+    vec![
+        make("Crimson Eye", "builtin:eye", "Luminous"),
+        make("Watcher", "builtin:watcher", "Luminous"),
+        make("Sakura", "builtin:sakura", "Luminous"),
+        make("Lock On", "builtin:target", "Luminous"),
+        make("Clockwork", "builtin:gears", "Luminous"),
+        make("Golden Waves", "builtin:waves", "Retrowave"),
+        make("Nebula", "builtin:nebula", "Retrowave"),
+        make("Dopamine", "builtin:banner:DOPAMINE", "Luminous"),
+        make("Spectrum", "builtin:spectrum", "Retrowave"),
+        make("Formula", FORMULA_SOURCE, "Cyberpunk"),
     ]
 }

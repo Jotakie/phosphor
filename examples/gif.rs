@@ -3,7 +3,10 @@
 //! rectangle that changed (unchanged pixels are transparent).
 //!
 //! cargo run --release --example gif -- <source> <look> <out.gif> [key=value ...]
-//!   keys: w h font secs fps colors warmup glow charset speed rain
+//!   keys: w h font secs fps colors warmup glow charset speed rain mouse fit cursor
+//!   mouse=path moves a pretend cursor around (for the interactive scenes);
+//!   mouse=0.2,0.3 parks it at a spot (0..1 across the frame).
+//!   cursor=1 draws an arrow where the pretend cursor is (2 = double size).
 
 use std::borrow::Cow;
 use std::fs::File;
@@ -53,6 +56,11 @@ fn main() {
         p.charset = c;
     }
     p.speed = num("speed", 1.0) as f32;
+    match opt("fit").as_deref() {
+        Some("stretch") => p.fit = phosphor::settings::Fit::Stretch,
+        Some("contain") => p.fit = phosphor::settings::Fit::Contain,
+        _ => {}
+    }
     if let Some(c) = opt("contrast") {
         p.contrast = c.parse().unwrap_or(p.contrast);
     }
@@ -65,13 +73,36 @@ fn main() {
         std::process::exit(1);
     });
     let dt = 1.0 / fps;
-    for _ in 0..(num("warmup", 2.0) * fps) as usize {
+    let mouse = opt("mouse");
+    let cursor = num("cursor", 0.0) as usize;
+    let warmup = num("warmup", 2.0);
+    let mut clock = 0.0f64;
+    // The path starts when recording starts, so a clip of 7.7 s loops cleanly.
+    let pointer_at = |clock: f64| -> Option<(f32, f32)> {
+        match mouse.as_deref() {
+            None => None,
+            Some("path") => Some(mouse_path((clock - warmup).max(0.0) as f32)),
+            Some(xy) => xy
+                .split_once(',')
+                .and_then(|(x, y)| Some((x.parse().ok()?, y.parse().ok()?))),
+        }
+    };
+    for _ in 0..(warmup * fps) as usize {
+        player.set_pointer(pointer_at(clock));
         player.step(dt).unwrap();
+        clock += dt;
     }
     let mut clip: Vec<Vec<u32>> = Vec::with_capacity(frames);
     for _ in 0..frames {
+        let at = pointer_at(clock);
+        player.set_pointer(at);
         player.step(dt).unwrap();
-        clip.push(player.canvas.buf.clone());
+        clock += dt;
+        let mut frame = player.canvas.buf.clone();
+        if let (Some((x, y)), true) = (at, cursor > 0) {
+            draw_cursor(&mut frame, w, h, x * w as f32, y * h as f32, cursor);
+        }
+        clip.push(frame);
     }
 
     // A .png output just saves the last frame as a still.
@@ -175,4 +206,66 @@ fn main() {
         "{out}: {w}×{h}, {frames} frames @ {fps} fps, {colors} colors, {:.2} MB",
         size as f64 / 1e6
     );
+}
+
+/// The classic arrow pointer: `X` is the black outline, `.` the white fill.
+const ARROW: [&str; 17] = [
+    "X",
+    "XX",
+    "X.X",
+    "X..X",
+    "X...X",
+    "X....X",
+    "X.....X",
+    "X......X",
+    "X.......X",
+    "X........X",
+    "X.....XXXXX",
+    "X..X..X",
+    "X.XX..X",
+    "XX  X..X",
+    "X   X..X",
+    "     X..X",
+    "     XXX",
+];
+
+fn draw_cursor(buf: &mut [u32], w: usize, h: usize, x: f32, y: f32, scale: usize) {
+    let (x, y) = (x as i64, y as i64);
+    for (row, line) in ARROW.iter().enumerate() {
+        for (col, ch) in line.bytes().enumerate() {
+            let px = match ch {
+                b'X' => 0x000000,
+                b'.' => 0xffffff,
+                _ => continue,
+            };
+            for dy in 0..scale {
+                for dx in 0..scale {
+                    let (cx, cy) = (x + (col * scale + dx) as i64, y + (row * scale + dy) as i64);
+                    if cx >= 0 && cy >= 0 && (cx as usize) < w && (cy as usize) < h {
+                        buf[cy as usize * w + cx as usize] = px;
+                    }
+                }
+            }
+        }
+    }
+}
+
+/// A cursor that wanders like a person's: glides to a spot, rests, moves on.
+fn mouse_path(t: f32) -> (f32, f32) {
+    let spots = [
+        (0.5, 0.5),
+        (0.15, 0.2),
+        (0.85, 0.25),
+        (0.8, 0.85),
+        (0.25, 0.8),
+        (0.5, 0.15),
+        (0.5, 0.5),
+    ];
+    let seg = 1.1;
+    let i = (t / seg) as usize;
+    let f = (t / seg).fract();
+    let (a, b) = (spots[i % spots.len()], spots[(i + 1) % spots.len()]);
+    let k = (f / 0.55).min(1.0);
+    let k = k * k * (3.0 - 2.0 * k);
+    (a.0 + (b.0 - a.0) * k, a.1 + (b.1 - a.1) * k)
 }

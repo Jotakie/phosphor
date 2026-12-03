@@ -324,6 +324,8 @@ struct Surface {
     w: usize,
     h: usize,
     monitor: Monitor,
+    /// Top-left corner of the surface in screen coordinates (for the cursor).
+    origin: (i32, i32),
 }
 
 impl Surface {
@@ -380,8 +382,26 @@ impl Surface {
                 w: w as usize,
                 h: h as usize,
                 monitor,
+                // The primary monitor's top-left is the screen origin.
+                origin: match monitor {
+                    Monitor::Primary => (0, 0),
+                    Monitor::All => (vx, vy),
+                },
             })
         }
+    }
+
+    /// Cursor position over this surface, 0..1 across it (outside that range
+    /// when the cursor is on another monitor).
+    fn cursor(&self) -> Option<(f32, f32)> {
+        let mut pt = POINT { x: 0, y: 0 };
+        if unsafe { GetCursorPos(&mut pt) } == 0 {
+            return None;
+        }
+        Some((
+            (pt.x - self.origin.0) as f32 / self.w.max(1) as f32,
+            (pt.y - self.origin.1) as f32 / self.h.max(1) as f32,
+        ))
     }
 
     fn present(&self, buf: &[u32]) {
@@ -725,6 +745,9 @@ fn main() {
         if let (Some(s), Some(p)) = (&surface, player.as_mut()) {
             let mut drew = false;
             if !paused {
+                if p.wants_pointer() {
+                    p.set_pointer(s.cursor());
+                }
                 match p.tick() {
                     Ok(d) => drew = d,
                     Err(e) => {

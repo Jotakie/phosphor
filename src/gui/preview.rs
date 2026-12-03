@@ -21,6 +21,7 @@ pub struct Shared {
 enum Cmd {
     Profile(Profile),
     Visible(bool),
+    Pointer(Option<(f32, f32)>),
     Quit,
 }
 
@@ -49,6 +50,10 @@ impl Preview {
         let _ = self.tx.send(Cmd::Profile(p.clone()));
     }
 
+    pub fn set_pointer(&self, p: Option<(f32, f32)>) {
+        let _ = self.tx.send(Cmd::Pointer(p));
+    }
+
     pub fn set_visible(&self, v: bool) {
         let _ = self.tx.send(Cmd::Visible(v));
     }
@@ -67,6 +72,7 @@ fn worker(rx: mpsc::Receiver<Cmd>, shared: Arc<Mutex<Shared>>, ctx: Context, w: 
     let mut player: Option<Player> = None;
     let mut want = Some(first);
     let mut visible = true;
+    let mut pointer = None;
     loop {
         // Wait for the next frame or the next command, whichever comes first.
         let wait = match (&player, visible) {
@@ -97,6 +103,7 @@ fn worker(rx: mpsc::Receiver<Cmd>, shared: Arc<Mutex<Shared>>, ctx: Context, w: 
                     }
                     visible = v;
                 }
+                Cmd::Pointer(p) => pointer = p,
                 Cmd::Quit => return,
             }
         }
@@ -124,6 +131,7 @@ fn worker(rx: mpsc::Receiver<Cmd>, shared: Arc<Mutex<Shared>>, ctx: Context, w: 
             continue;
         }
         if let Some(pl) = player.as_mut() {
+            pl.set_pointer(pointer);
             match pl.tick() {
                 Ok(true) => {
                     let pixels: Vec<Color32> = pl
